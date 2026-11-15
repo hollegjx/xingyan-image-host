@@ -30,7 +30,7 @@
 
 <a href="https://tc.xiaoxy.com/"><img src="docs/images/gallery.jpg" alt="星檐首页：品牌欢迎区与公共图库" /></a>
 
-<p align="center"><sub>本文截图均直接拍摄于 <a href="https://tc.xiaoxy.com/">tc.xiaoxy.com</a>（2026 年 10 月 30 日），是当时真实的线上界面与内容，之后可能随更新变化。</sub></p>
+<p align="center"><sub>本文截图均直接拍摄于线上版本（2026 年 10 月 30 日），是当时真实的界面与内容，之后可能随更新变化。</sub></p>
 
 照片、截图、随手存下的灵感，攒着攒着就散在了不同的文件夹里。星檐想给这些画面一个好找、好整理，也方便分享的地方。
 
