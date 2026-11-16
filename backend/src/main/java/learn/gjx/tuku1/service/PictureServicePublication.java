@@ -99,7 +99,8 @@ public class PictureServicePublication {
         return transactionTemplate.execute(status -> privateFiles.temporaryDisplayLink(lockedSource(expected, actor), hours));
     }
 
-    private Picture readableSource(Long id, User actor) {
+    /** 分享直链复用同一权限与源图校验（PictureShareService）。 */
+    Picture readableSource(Long id, User actor) {
         PictureAccessManager.requireActiveUser(actor);
         if (id == null || id <= 0) throw failure(ErrorCode.PARAMS_ERROR, "图片ID不合法");
         Picture picture = pictures.selectById(id);
@@ -108,7 +109,7 @@ public class PictureServicePublication {
         return picture;
     }
 
-    private Picture lockedSource(Picture expected, User actor) {
+    Picture lockedSource(Picture expected, User actor) {
         // 与私有写入、成员撤权保持空间 -> 成员 -> 图片的相同锁序。
         requirePublisher(spaces.selectForUpdate(expected.getSpaceId()), actor, true);
         Picture current = pictures.selectForUpdate(expected.getId());

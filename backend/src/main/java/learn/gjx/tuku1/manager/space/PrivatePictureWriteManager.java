@@ -30,6 +30,8 @@ public class PrivatePictureWriteManager {
     @Resource private learn.gjx.tuku1.manager.AiTaskStore aiTaskStore;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private learn.gjx.tuku1.infrastructure.collaboration.CollaborationWriteGuard collaboration;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private learn.gjx.tuku1.manager.PictureShareStore shares;
 
     public void prepare(Long spaceId, User user) {
         standalone();
@@ -84,6 +86,8 @@ public class PrivatePictureWriteManager {
                     Set<String> retained = new HashSet<>(files(uploaded));
                     List<String> obsolete = files(current).stream().filter(url -> !retained.contains(url)).collect(Collectors.toList());
                     cleanup.enqueueCommitted(space.getId(), obsolete);
+                    // 展示图被替换后旧分享副本不再对应当前图片，撤销而不是静默保留旧内容。
+                    if (shares != null && !Objects.equals(current.getUrl(), uploaded.getUrl())) shares.revokeForPicture(current.getId());
                 }
                 return pictureMapper.selectById(uploaded.getId());
             });
@@ -135,6 +139,7 @@ public class PrivatePictureWriteManager {
         adjust(space, -size(current), -1);
         if (pictureMapper.deleteById(current.getId()) != 1) { throw failure("删除私有图片失败"); }
         cleanup.enqueueCommitted(space.getId(), files(current));
+        if (shares != null) shares.revokeForPicture(current.getId());
     }
 
     private Space lockSpace(Long id, User user, String permission) {

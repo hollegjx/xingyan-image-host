@@ -3,7 +3,7 @@
     <p v-if="picture?.spaceId != null" class="share-note">
       空间里的图片没有公开直链。详情页需登录并拥有空间访问权限。
       <template v-if="canGeneratePrivateLink"
-        >你可以生成限时展示图直链；拿到链接的人在有效期内都能查看，成员权限变更不会使已生成的链接失效，请谨慎转发。</template
+        >你可以生成限时展示图直链；拿到链接的人在有效期内都能查看，成员权限变更不会使已生成的链接失效，请谨慎转发。也可以生成长期直链，撤销前任何人无需登录都能直接查看展示图。</template
       >
       <template v-else>临时直链需由有管理权限的成员生成。</template>
     </p>
@@ -16,6 +16,38 @@
       <a-input id="picture-share-link" :value="link" readonly @focus="selectLink" />
       <a-button class="copy-button" :loading="copying" @click="copy">复制链接</a-button>
       <p role="status">{{ copyStatus }}</p>
+      <section v-if="canShareLongTerm" class="embed" aria-label="长期分享直链">
+        <span class="embed-title">长期直链</span>
+        <p class="share-hint">
+          图片直接从对象存储加载，国内打开更快；不会过期，撤销后立即失效。替换或删除原图会自动撤销。
+        </p>
+        <a-skeleton v-if="shareLoading" active :paragraph="{ rows: 1 }" />
+        <template v-else-if="share">
+          <a-input
+            id="picture-long-term-link"
+            :value="share.url"
+            readonly
+            aria-label="长期直链"
+            @focus="selectLink"
+          />
+          <div class="share-actions">
+            <a-button @click="copyShare(share.url, '长期直链已复制')">复制直链</a-button>
+            <a-button @click="copyShare(shareMarkdown, 'Markdown 已复制')">复制 Markdown</a-button>
+            <a-popconfirm
+              title="撤销后这条链接立即失效，确定吗？"
+              ok-text="撤销"
+              cancel-text="取消"
+              @confirm="revokeShare"
+            >
+              <a-button danger :loading="shareBusy === 'revoke'" :disabled="!!shareBusy">撤销</a-button>
+            </a-popconfirm>
+          </div>
+        </template>
+        <a-button v-else type="primary" :loading="shareBusy === 'create'" :disabled="!!shareBusy" @click="createShare"
+          >生成长期直链</a-button
+        >
+        <p role="status">{{ shareStatus }}</p>
+      </section>
       <section
         v-if="canGeneratePrivateLink && picture?.spaceId != null && picture?.uploadStatus === 1"
         class="embed"
@@ -82,6 +114,12 @@ import { computed, ref, watch } from 'vue'
 import dayjs from 'dayjs'
 import { pictureShareLink } from '@/utils/pictureExtensions'
 import { generatePrivatePictureLink } from '@/service/api/picturePublicationController'
+import {
+  createPictureShare,
+  getPictureShare,
+  revokePictureShare,
+  type PictureShare,
+} from '@/service/api/pictureShareController'
 const props = defineProps<{
   open: boolean
   picture?: API.PictureVO
@@ -159,6 +197,91 @@ async function copyTemporaryLink(markdown = false) {
       temporaryStatus.value = markdown === true ? 'Markdown 已复制' : '临时直链已复制'
   } catch {
     if (ticket === temporarySequence) temporaryStatus.value = '自动复制失败，请手动复制'
+  }
+}
+// 长期直链：公共桶随机路径副本，仅个人空间主人或团队管理员可管理。
+const canShareLongTerm = computed(
+  () =>
+    !!props.canGeneratePrivateLink &&
+    props.picture?.spaceId != null &&
+    props.picture?.uploadStatus === 1,
+)
+const share = ref<PictureShare | null>(null)
+const shareLoading = ref(false)
+const shareBusy = ref<'' | 'create' | 'revoke'>('')
+const shareStatus = ref('')
+let shareSequence = 0
+async function loadShare() {
+  const ticket = ++shareSequence
+  share.value = null
+  shareStatus.value = ''
+  shareBusy.value = ''
+  if (!props.open || !canShareLongTerm.value || !props.picture?.id) {
+    shareLoading.value = false
+    return
+  }
+  shareLoading.value = true
+  try {
+    const result = await getPictureShare(props.picture.id)
+    if (ticket !== shareSequence) return
+    if (result.code !== 0) shareStatus.value = result.message || '读取分享状态失败'
+    else share.value = result.data || null
+  } catch {
+    if (ticket === shareSequence) shareStatus.value = '读取分享状态失败，请重试'
+  } finally {
+    if (ticket === shareSequence) shareLoading.value = false
+  }
+}
+watch(() => [props.open, props.picture?.id, canShareLongTerm.value], loadShare, { immediate: true })
+async function createShare() {
+  if (!props.picture?.id || shareBusy.value) return
+  const ticket = shareSequence
+  shareBusy.value = 'create'
+  shareStatus.value = ''
+  try {
+    const result = await createPictureShare(props.picture.id)
+    if (ticket !== shareSequence) return
+    if (result.code !== 0 || !result.data?.url) shareStatus.value = result.message || '生成失败，请重试'
+    else {
+      share.value = result.data
+      shareStatus.value = '已生成长期直链'
+    }
+  } catch {
+    if (ticket === shareSequence) shareStatus.value = '生成失败，请重试'
+  } finally {
+    if (ticket === shareSequence) shareBusy.value = ''
+  }
+}
+async function revokeShare() {
+  if (!props.picture?.id || shareBusy.value) return
+  const ticket = shareSequence
+  shareBusy.value = 'revoke'
+  shareStatus.value = ''
+  try {
+    const result = await revokePictureShare(props.picture.id)
+    if (ticket !== shareSequence) return
+    if (result.code !== 0) shareStatus.value = result.message || '撤销失败，请重试'
+    else {
+      share.value = null
+      shareStatus.value = '已撤销，链接已失效'
+    }
+  } catch {
+    if (ticket === shareSequence) shareStatus.value = '撤销失败，请重试'
+  } finally {
+    if (ticket === shareSequence) shareBusy.value = ''
+  }
+}
+const shareMarkdown = computed(
+  () => `![${(props.picture?.name || '图片').replace(/[[\]\r\n]/g, '')}](${share.value?.url || ''})`,
+)
+async function copyShare(value: string, done: string) {
+  const ticket = shareSequence
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable')
+    await navigator.clipboard.writeText(value)
+    if (ticket === shareSequence) shareStatus.value = done
+  } catch {
+    if (ticket === shareSequence) shareStatus.value = '自动复制失败，请手动复制'
   }
 }
 const formatLabel = computed(() => formatOptions.find((o) => o.value === format.value)!.label)
@@ -267,6 +390,16 @@ p[role='status'] {
 }
 .embed p {
   margin: 0;
+}
+.share-hint {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .qr {
   display: flex;

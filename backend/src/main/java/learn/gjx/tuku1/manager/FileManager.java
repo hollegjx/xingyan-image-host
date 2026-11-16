@@ -45,6 +45,7 @@ import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -126,6 +127,26 @@ public class FileManager {
             for (String url : targets) publicCleanup.deleteQuietly(url, "submission-copy-failed");
             log.warn("投稿文件复制失败，已登记公共文件补偿");
             throw new BusinessException(ErrorCode.OPERATION_ERROR, "投稿文件复制失败，请重试");
+        }
+    }
+
+    /**
+     * 长期分享只复制展示图到公共桶 public/share/ 下 256 位随机名；不复制原图和缩略图。
+     * 返回前已独立登记清理凭据，调用方须在业务事务中 adopt，失败时由本方法或清理队列回收。
+     */
+    public String copyPrivateForShare(Picture source) {
+        String key = privateStorage.validatedKey(source.getSpaceId(), source.getUrl());
+        String target = "public/share/" + UUID.randomUUID().toString().replace("-", "")
+                + UUID.randomUUID().toString().replace("-", "") + key.substring(key.lastIndexOf('.'));
+        String url = getFileUrl(target);
+        publicCleanup.registerUpload(Collections.singletonList(url));
+        try {
+            privateStorage.copyToPublic(source, source.getUrl(), target);
+            return url;
+        } catch (RuntimeException error) {
+            publicCleanup.deleteQuietly(url, "share-copy-failed");
+            log.warn("分享副本复制失败，已登记公共文件补偿");
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "生成分享链接失败，请重试");
         }
     }
 

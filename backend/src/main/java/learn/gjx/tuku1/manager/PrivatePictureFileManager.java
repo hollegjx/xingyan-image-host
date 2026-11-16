@@ -44,7 +44,8 @@ public class PrivatePictureFileManager {
     /** 逐桶经已配置的端点传输，不依赖跨地域 CopyObject 的源地域推断。 */
     public void copyToPublic(Picture picture, String sourceUrl, String targetKey) {
         String key = validatedKey(picture.getSpaceId(), sourceUrl);
-        if (!targetKey.matches("public/[1-9][0-9]*/[A-Za-z0-9_-]+\\.(jpg|jpeg|png|webp|gif)"))
+        if (!targetKey.matches("public/[1-9][0-9]*/[A-Za-z0-9_-]+\\.(jpg|jpeg|png|webp|gif)")
+                && !targetKey.matches("public/share/[0-9a-f]{64}\\.(jpg|jpeg|png|webp|gif)"))
             throw publicationFailure(ErrorCode.PARAMS_ERROR, "投稿目标路径不合法");
         Path temporary = null;
         try (COSObject object = cosClient.getObject(new GetObjectRequest(properties.getBucket(), key))) {
