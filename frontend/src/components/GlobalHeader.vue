@@ -68,6 +68,9 @@
               <a-menu-item key="pictures" @click="router.push('/picture/mine')"
                 ><PictureOutlined /> 我的投稿</a-menu-item
               >
+              <a-menu-item key="shares" @click="router.push('/user/shares')"
+                ><LinkOutlined /> 我的分享</a-menu-item
+              >
               <a-menu-divider />
               <a-menu-item key="logout" :disabled="loggingOut" @click="handleLogout"
                 ><LogoutOutlined /> {{ loggingOut ? '正在退出…' : '退出登录' }}</a-menu-item
@@ -105,6 +108,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   AppstoreOutlined,
   HeartOutlined,
+  LinkOutlined,
   PictureOutlined,
   FolderOutlined,
   TeamOutlined,
@@ -171,6 +175,7 @@ const groups = computed(() => [
           label: '我的工作台',
           items: [
             { path: '/picture/mine', label: '我的投稿', icon: PictureOutlined },
+            { path: '/user/shares', label: '我的分享', icon: LinkOutlined },
             { path: '/space/mine', label: '我的空间', icon: FolderOutlined },
             { path: '/space/teams', label: '团队空间', icon: TeamOutlined },
           ],

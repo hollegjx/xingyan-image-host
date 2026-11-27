@@ -6,6 +6,7 @@ export const pageTitles: Record<string, string> = {
   'add-picture': '创建图片',
   'picture-detail': '图片详情',
   'my-pictures': '我的投稿',
+  'my-shares': '我的分享',
   'user-profile': '个人资料',
   'user-settings': '偏好与设置',
   'my-space': '我的空间',

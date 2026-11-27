@@ -8,6 +8,12 @@ const router = createRouter({
   scrollBehavior,
   routes: [
     {
+      path: '/user/shares',
+      name: 'my-shares',
+      component: () => import('../pages/user/MySharesPage.vue'),
+      meta: { requiresLogin: true },
+    },
+    {
       path: '/user/favorites', name: 'my-favorites',
       component: () => import('../pages/user/MyFavoritesPage.vue'),
       meta: { requiresLogin: true },
