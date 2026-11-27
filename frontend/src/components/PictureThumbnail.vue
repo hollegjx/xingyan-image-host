@@ -148,7 +148,7 @@ function setPreviewOpen(visible: boolean) {
 }
 
 .preview-trigger:focus-visible {
-  outline: 2px solid #1677ff;
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
 </style>

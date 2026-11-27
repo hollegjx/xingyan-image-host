@@ -407,23 +407,32 @@ onBeforeUnmount(() => {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #aa7841;
+  background: var(--danger);
   margin: 0 6px 2px 0;
 }
 .submission-search {
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
+  background: var(--field);
+  transition:
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
   border-radius: 100px;
   padding: 9px 12px;
   max-width: 290px;
   width: 100%;
   color: var(--muted);
 }
+.submission-search:hover {
+  background: var(--field-hover);
+}
 .submission-search:focus-within {
-  border-color: #a1a1aa;
-  box-shadow: 0 0 0 3px #1d1d1f05;
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.06);
 }
 .submission-search input {
   border: 0;
@@ -514,13 +523,14 @@ onBeforeUnmount(() => {
   background: #929299;
 }
 .submission-status.published i {
-  background: #53876b;
+  background: var(--ink);
 }
 .submission-status.reviewing i {
-  background: #658bb8;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 .submission-status.rejected i {
-  background: #b27a41;
+  background: var(--danger);
 }
 .submission-card-body {
   padding: 18px 19px 10px;
@@ -548,7 +558,7 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
 }
 .submission-hint.needs-attention {
-  color: #916738;
+  color: var(--danger);
 }
 .submission-card-actions {
   border-top: 1px solid #f0f0f2;

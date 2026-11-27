@@ -4,9 +4,13 @@ import ParticleBackground from '@/components/ParticleBackground.vue'
 import PageTransition from '@/components/PageTransition.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { usePreferencesStore } from '@/stores/usePreferencesStore'
+import { useLoginUserStore } from '@/stores/useLoginUserStore'
 import { routeViewKey } from '@/utils/galleryNavigation'
 const designPreview = import.meta.env.DEV && import.meta.env.MODE === 'design'
 const preferences = usePreferencesStore()
+const loginUserStore = useLoginUserStore()
+// 和 GlobalHeader 的侧栏同一个条件：访客没有侧栏，内容区占满宽度
+const withSidebar = computed(() => loginUserStore.hasResolved && !!loginUserStore.loginUser.id)
 const backgroundEnabled = computed(() => preferences.particles)
 const systemReducedMotion = ref(false)
 const reducedMotion = computed(() => systemReducedMotion.value || preferences.reduceMotion)
@@ -28,7 +32,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="basicLayout">
+  <div class="basicLayout" :class="{ 'with-sidebar': withSidebar }">
     <ParticleBackground
       :enabled="backgroundEnabled"
       :paused="preferences.reduceMotion"
@@ -78,6 +82,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .basicLayout {
   isolation: isolate;
+}
+.basicLayout:not(.with-sidebar) {
+  --sidebar-width: 0px;
 }
 .workspace-body {
   position: relative;

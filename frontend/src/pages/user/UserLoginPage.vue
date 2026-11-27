@@ -111,8 +111,8 @@ async function handleSubmit(values: API.UserLoginRequest) {
   margin: -8px 0 16px;
   padding: 10px 14px;
   border-radius: 10px;
-  background: #fff2f0;
-  color: #cf1322;
+  background: var(--danger-soft);
+  color: var(--danger);
   font-size: 13px;
   line-height: 1.6;
 }

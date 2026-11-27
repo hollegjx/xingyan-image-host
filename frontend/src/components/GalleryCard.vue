@@ -82,7 +82,8 @@ defineEmits<{ share: [picture: API.PictureVO] }>()
 </script>
 <style scoped>
 .favorite-button { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
-.favorite-button[aria-pressed="true"] { color: #9c5260; }
+.favorite-button[aria-pressed="true"] { color: var(--ink); }
+.favorite-button[aria-pressed="true"] .anticon { animation: xt-pop 420ms var(--ease-spring); }
 .card-actions > button:disabled { cursor: wait; opacity: .5; }
 .gallery-card {
   min-width: 0;
