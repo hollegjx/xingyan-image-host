@@ -1,12 +1,19 @@
 <template>
-  <div id="globalHeader">
+  <div id="globalHeader" :class="{ guest: !showSidebar }">
     <a href="#main-content" class="skip-link">跳到主要内容</a>
-    <aside class="sidebar">
+    <!-- 访客只能看「探索图库」一项，不显示侧栏；登录后侧栏滑入 -->
+    <aside v-if="showSidebar" class="sidebar">
       <router-link to="/" class="brand" aria-label="星檐图床首页">
         <BrandMark class="brand-mark" />
         <div><strong>星檐图床</strong><small>XINGYAN · IMAGES</small></div>
       </router-link>
-      <nav class="side-nav" aria-label="主导航">
+      <nav ref="sideNav" class="side-nav" aria-label="主导航">
+        <span
+          class="nav-indicator"
+          :class="{ animated: indicatorAnimated, shown: indicator.shown }"
+          :style="{ transform: `translateY(${indicator.top}px)`, height: `${indicator.height}px` }"
+          aria-hidden="true"
+        />
         <div v-for="group in groups" :key="group.label" class="nav-group">
           <p>{{ group.label }}</p>
           <router-link
@@ -103,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   AppstoreOutlined,
@@ -216,6 +223,28 @@ const activePath = computed(() => {
   }
   return route.path
 })
+// 侧栏只给登录用户：访客只有「探索图库」一项，用顶栏的品牌链接就够了
+const showSidebar = computed(() => hasResolved.value && !!loginUser.value.id)
+// 当前项的白色滑块：量出当前项的位置和高度后弹性移动；首次出现不做动画
+const sideNav = ref<HTMLElement>()
+const indicator = reactive({ top: 0, height: 0, shown: false })
+const indicatorAnimated = ref(false)
+function measureNav() {
+  const active = sideNav.value?.querySelector<HTMLElement>('.nav-item.active')
+  indicator.shown = !!active
+  if (!active) return
+  indicator.top = active.offsetTop
+  indicator.height = active.offsetHeight
+}
+watch([activePath, groups, showSidebar], () => {
+  void nextTick(() => {
+    measureNav()
+    if (!indicatorAnimated.value && indicator.shown)
+      requestAnimationFrame(() => (indicatorAnimated.value = true))
+  })
+}, { immediate: true })
+onMounted(() => window.addEventListener('resize', measureNav))
+onBeforeUnmount(() => window.removeEventListener('resize', measureNav))
 const pageTitle = computed(() => {
   if (route.name === 'add-picture' && route.query.id) return '编辑图片'
   return pageTitles[String(route.name)] || brandName
@@ -269,12 +298,21 @@ async function handleLogout() {
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--sidebar-width);
-  background: #fafafa;
-  border-right: 1px solid var(--line);
+  background: rgba(245, 245, 247, 0.78);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-right: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
   z-index: 30;
   overflow-y: auto;
+  animation: sidebar-in 560ms var(--ease-out) backwards;
+}
+@keyframes sidebar-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
 }
 .brand {
   display: flex;
@@ -304,7 +342,30 @@ async function handleLogout() {
   color: var(--muted);
 }
 .side-nav {
+  position: relative;
   padding: 0 16px;
+}
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  left: 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.04),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-indicator.shown {
+  opacity: 1;
+}
+.nav-indicator.animated {
+  transition:
+    transform 560ms var(--ease-spring),
+    height 560ms var(--ease-spring),
+    opacity 200ms ease;
 }
 .nav-group {
   margin-bottom: 28px;
@@ -316,6 +377,7 @@ async function handleLogout() {
   letter-spacing: 0.04em;
 }
 .nav-item {
+  position: relative;
   display: flex;
   gap: 13px;
   align-items: center;
@@ -334,13 +396,17 @@ async function handleLogout() {
   font-size: 17px;
 }
 .nav-item:hover {
-  background: #f0f0f2;
+  background: rgba(0, 0, 0, 0.04);
   color: var(--accent);
 }
-.nav-item.active {
-  background: #eaeaed;
+.nav-item.active,
+.nav-item.active:hover {
+  background: transparent;
   color: var(--ink);
   font-weight: 600;
+}
+.drawer-nav .nav-item.active {
+  background: var(--surface-soft);
 }
 .sidebar-bottom {
   margin-top: auto;
@@ -365,9 +431,10 @@ async function handleLogout() {
   right: 0;
   left: var(--sidebar-width);
   height: 78px;
-  border-bottom: 1px solid var(--line);
-  background: #ffffffdc;
-  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -450,6 +517,22 @@ async function handleLogout() {
 .mobile-menu,
 .mobile-brand {
   display: none;
+}
+/* 访客：顶栏左侧放品牌，不显示面包屑和抽屉按钮 */
+.guest .mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.guest .mobile-brand svg {
+  width: 30px;
+}
+.guest .breadcrumb,
+.guest .mobile-menu {
+  display: none !important;
 }
 @media (max-width: 1100px) {
   .topbar {

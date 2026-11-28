@@ -2,11 +2,11 @@
   <div id="homePage" :aria-busy="loading">
     <section class="discovery-hero">
       <div class="hero-copy">
-        <EaveMotif class="hero-eave" />
-        <span class="eyebrow">星檐图床 · 一处安静的图片居所</span>
-        <h1>为每一张图片，<br /><span>留一处屋檐。</span></h1>
-        <p>收纳日常的画面，也分享偶然的光。</p>
-        <div class="hero-actions">
+        <EaveMotif class="hero-eave hero-in" />
+        <span class="eyebrow hero-in hero-in-1">星檐图床 · 一处安静的图片居所</span>
+        <h1 class="hero-in hero-in-2">为每一张图片，<br /><span>留一处屋檐。</span></h1>
+        <p class="hero-in hero-in-3">收纳日常的画面，也分享偶然的光。</p>
+        <div class="hero-actions hero-in hero-in-4">
           <router-link to="/space/mine" class="hero-primary"
             >收好我的图片 <ArrowRightOutlined
           /></router-link>
@@ -15,6 +15,8 @@
           >
         </div>
       </div>
+      <!-- 按钮很小，放在标题下面留在首屏；演示窗紧跟其后，告诉访客上传后能做什么 -->
+      <HomeDemo class="hero-demo" />
     </section>
     <section id="gallery" class="discovery-library" aria-label="公共图库">
       <div class="library-heading">
@@ -184,6 +186,7 @@ import {
 import BrandMark from '@/components/BrandMark.vue'
 import EaveMotif from '@/components/EaveMotif.vue'
 import GalleryCard from '@/components/GalleryCard.vue'
+import HomeDemo from '@/components/HomeDemo.vue'
 import PictureShareModal from '@/components/PictureShareModal.vue'
 import {
   listPictureVoByPageUsingPost,
@@ -331,12 +334,16 @@ onBeforeUnmount(() => {
 <style scoped>
 .discovery-hero {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: stretch;
   min-height: 300px;
-  padding: 6px 0 52px;
+  padding: 18px 0 72px;
   margin-bottom: 26px;
   text-align: center;
+}
+.hero-demo {
+  width: 100%;
+  margin-top: 64px;
 }
 .hero-copy {
   max-width: 100%;
@@ -351,17 +358,23 @@ onBeforeUnmount(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 26px;
-  margin-top: 27px;
-  font-size: 12px;
+  margin-top: 34px;
+  font-size: 14px;
 }
 .hero-primary {
   display: inline-flex;
   align-items: center;
-  gap: 19px;
+  gap: 14px;
   border-radius: 100px;
   background: var(--ink);
   color: white;
-  padding: 12px 22px;
+  padding: 13px 24px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+.hero-primary:hover {
+  background: #3a3a3c;
+  color: white;
 }
 .hero-secondary {
   display: inline-flex;
@@ -376,23 +389,25 @@ onBeforeUnmount(() => {
   scroll-margin-top: 90px;
 }
 .hero-copy .eyebrow {
+  display: inline-block;
   font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--muted);
 }
 .hero-copy h1 {
-  font-size: clamp(38px, 4vw, 58px);
-  line-height: 1.24;
-  margin: 19px 0 20px;
-  font-weight: 650;
-  letter-spacing: -0.055em;
+  font-size: clamp(40px, 5.6vw, 80px);
+  line-height: 1.12;
+  margin: 18px 0 22px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
 }
 .hero-copy h1 > span {
   color: var(--ink);
 }
 .hero-copy p {
   margin: 0;
-  font-size: 14px;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.6;
   color: var(--muted);
 }
 .library-heading {
@@ -703,14 +718,17 @@ onBeforeUnmount(() => {
     margin-bottom: 24px;
   }
   .hero-copy h1 {
-    font-size: clamp(30px, 9vw, 40px);
+    font-size: clamp(32px, 10vw, 44px);
     margin: 16px 0;
   }
   .hero-copy .eyebrow {
     font-size: 12px;
   }
   .hero-copy p {
-    font-size: 12px;
+    font-size: 14px;
+  }
+  .hero-demo {
+    margin-top: 40px;
   }
   .hero-eave {
     width: 88px;

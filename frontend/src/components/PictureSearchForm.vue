@@ -237,8 +237,7 @@ defineExpose({ reset, snapshot })
   max-width: 440px;
 }
 .keyword-search :deep(.ant-input-affix-wrapper) {
-  border-radius: 12px;
-  background: var(--surface);
+  border-radius: 999px;
 }
 .keyword-search :deep(.ant-input-prefix) {
   color: var(--muted);

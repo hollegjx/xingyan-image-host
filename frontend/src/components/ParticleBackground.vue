@@ -26,7 +26,8 @@ let width = 0,
 let frame: number | null = null
 let motionQuery: MediaQueryList | undefined
 let coarseQuery: MediaQueryList | undefined
-const colors = ['100, 119, 144', '91, 138, 198', '86, 153, 151']
+// 黑白：三档灰度，不带色相
+const colors = ['29, 29, 31', '99, 99, 102', '134, 134, 139']
 
 function canAnimate() {
   return props.enabled && !props.paused && !motionQuery?.matches && !document.hidden
@@ -48,7 +49,7 @@ function draw() {
       const b = points[j]!
       const distance = Math.hypot(a.x - b.x, a.y - b.y)
       if (distance >= 155) continue
-      ctx.strokeStyle = `rgba(112, 138, 169, ${0.18 * (1 - distance / 155)})`
+      ctx.strokeStyle = `rgba(29, 29, 31, ${0.1 * (1 - distance / 155)})`
       ctx.lineWidth = 0.8
       ctx.beginPath()
       ctx.moveTo(a.x, a.y)
@@ -57,7 +58,7 @@ function draw() {
     }
     const particle = particles[i]!
     const nearby = pointer ? Math.max(0, 1 - Math.hypot(a.x - pointer.x, a.y - pointer.y) / 150) : 0
-    ctx.fillStyle = `rgba(${colors[particle.tint]}, ${0.4 + nearby * 0.25})`
+    ctx.fillStyle = `rgba(${colors[particle.tint]}, ${0.26 + nearby * 0.3})`
     ctx.beginPath()
     ctx.arc(a.x, a.y, particle.radius + nearby * 0.5, 0, Math.PI * 2)
     ctx.fill()

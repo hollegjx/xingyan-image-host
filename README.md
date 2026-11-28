@@ -16,6 +16,7 @@
   <img alt="Spring Boot 2.7" src="https://img.shields.io/badge/Spring%20Boot-2.7-1d1d1f?style=flat-square&logo=springboot&logoColor=white" />
   <img alt="MySQL" src="https://img.shields.io/badge/MySQL-1d1d1f?style=flat-square&logo=mysql&logoColor=white" />
   <img alt="Redis" src="https://img.shields.io/badge/Redis-1d1d1f?style=flat-square&logo=redis&logoColor=white" />
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-1d1d1f?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -28,9 +29,9 @@
   <a href="docs/getting-started.md">部署指南</a>
 </p>
 
-<a href="https://tc.xiaoxy.com/"><img src="docs/images/gallery.jpg" alt="星檐首页：品牌欢迎区与公共图库" /></a>
+<a href="https://tc.xiaoxy.com/"><img src="docs/images/gallery.jpg" alt="星檐首页：品牌欢迎区与演示窗" /></a>
 
-<p align="center"><sub>本文截图均直接拍摄于线上版本（2026 年 10 月 30 日），是当时真实的界面与内容，之后可能随更新变化。</sub></p>
+<p align="center"><sub>公共页面截图直接拍摄于线上版本（2026 年 11 月 28 日）；登录后的页面使用仓库自带的预览模式和示例数据。界面之后可能随更新变化。</sub></p>
 
 照片、截图、随手存下的灵感，攒着攒着就散在了不同的文件夹里。星檐想给这些画面一个好找、好整理，也方便分享的地方。
 
@@ -55,29 +56,33 @@
 
 大图放在安静的浅灰画布上，右边是标题、作者、简介和标签，尺寸、格式、大小与主色调收在一张简洁的信息表里，分享入口也在这里。
 
-![线上图片详情：海天之间的大图、作者、来源说明、标签与图片信息](docs/images/picture-detail.jpg)
+![线上图片详情：旧铁路的大图、作者、来源说明、标签与图片信息](docs/images/picture-detail.jpg)
 
-<sub>图中的「海天之间」来自线上公共图库，简介里保留了作者、来源与许可说明。</sub>
+<sub>图中的「旧铁路」来自线上公共图库，简介里保留了作者与来源说明。</sub>
 
 ### 我的投稿：分享出去的作品，都在这里
 
 已公开、待审核、草稿、需修改，一眼就能分清。需要修改的作品会显示审核反馈，完善后可以重新提交；草稿和未通过审核的作品不会出现在公共图库。
 
+![我的投稿：按状态筛选的作品列表](docs/images/my-posts.jpg)
+
 ### 个人图床：留给自己的图片，收进「我的空间」
 
 收集参考图、整理日常照片，或者留一份自己的创作素材。空间把图片、搜索和容量用量放在一起，想找图时不用只靠记住文件名。
 
-![线上个人图床：私有空间的创建入口与容量等级](docs/images/personal-space.jpg)
+<p align="center">
+  <img src="docs/images/demo.gif" width="880" alt="首页演示：把图片拖进我的灵感库，查看尺寸格式与主色调，按颜色重新排序，再复制直链" />
+</p>
 
-<sub>「日常灵感收藏」已收录 3 张 CC0 图片，展示个人空间的图片列表、搜索、容量用量与上传入口；每张图片的简介均保留作者、来源和许可。</sub>
+<sub>首页演示动画：拖入图片 → 查看尺寸、格式与主色调 → 按颜色重新排序 → 复制直链。</sub>
 
 ### 团队图床：一起用的素材，交给「团队空间」
 
 团队成员在同一个空间里查看和整理图片。浏览者只能查看，编辑者可以上传、编辑和删除，团队管理员还能管理成员、分析图库；基于 WebSocket 的协同编辑会同步大家的修改状态。
 
-![线上团队图床：团队空间入口、创建按钮与成员角色说明](docs/images/team-space.jpg)
+![线上团队图床：团队空间入口、创建按钮与成员角色说明](docs/images/team.jpg)
 
-<sub>「星檐共创素材库」已收录 3 张 CC0 图片，展示团队图库、成员管理与空间用量入口；已实测成员可读、非成员被拒绝，以及撤权后同一会话立即失效。</sub>
+<sub>预览模式示例数据，展示团队空间、成员角色与容量用量；已实测成员可读、非成员被拒绝，以及撤权后同一会话立即失效。</sub>
 
 > 个人与团队空间里的图片存放在独立的私有存储桶中，匿名访问会被拒绝。部署自己的实例时，需要按[启动指南](docs/getting-started.md)单独配置私有存储。
 
@@ -91,6 +96,7 @@
 
 ## 用起来才会注意到的小地方
 
+- 个人和团队空间里的图片可以生成长期直链，方便贴到别处使用；生成过的链接在「我的分享」里集中查看。
 - 从图片详情返回列表，会回到之前的筛选条件和浏览位置。
 - 编辑内容还没保存就离开页面，会先提醒一下。
 - 可以在设置里修改昵称、简介和密码；改密码后，其他设备上的登录会自动失效。
@@ -165,11 +171,15 @@ AI 扩图与以图搜图是可选能力，线上目前没有开放，自己部�
 <details>
 <summary>关于源码、第三方资源与部署</summary>
 
-本仓库从源码快照建立独立历史，不包含原开发仓库的真实环境配置、数据库备份或内部记录。目前尚未添加项目级 `LICENSE`；第三方组件信息见[前端说明](frontend/THIRD_PARTY_NOTICES.md)与[后端说明](backend/THIRD_PARTY_NOTICES.md)。
+本仓库从源码快照建立独立历史，不包含原开发仓库的真实环境配置、数据库备份或内部记录。项目以 [MIT](LICENSE) 许可证开源；第三方组件信息见[前端说明](frontend/THIRD_PARTY_NOTICES.md)与[后端说明](backend/THIRD_PARTY_NOTICES.md)。
 
 正式部署前，请按[发布检查](SECURITY.md)核对凭据、权限、TLS、Cookie、依赖与备份。示例配置用于帮助启动，不是生产环境的完整配置模板。
 
 </details>
+
+## 许可证
+
+[MIT](LICENSE) © 2026 hollegjx
 
 ---
 

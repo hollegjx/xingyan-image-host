@@ -24,17 +24,39 @@ loginUserStore.fetchLoginUser()
       token: {
         colorPrimary: '#1d1d1f',
         colorInfo: '#1d1d1f',
+        colorLink: '#1d1d1f',
+        colorLinkHover: '#3a3a3c',
+        colorLinkActive: '#000000',
+        colorError: '#d70015',
         colorText: '#1d1d1f',
         colorTextSecondary: '#636366',
+        colorTextTertiary: '#86868b',
         colorBorder: '#dedee3',
+        colorBorderSecondary: '#e8e8ed',
         colorBgLayout: '#ffffff',
-        borderRadius: 10,
+        controlOutline: 'rgba(0, 0, 0, 0.06)',
+        controlItemBgActive: '#f5f5f7',
+        borderRadius: 12,
+        borderRadiusSM: 8,
+        borderRadiusLG: 18,
         controlHeight: 40,
         fontSize: 14,
         fontFamily:
-          '-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif',
+          '-apple-system, BlinkMacSystemFont, SF Pro Text, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif',
+        boxShadowSecondary: '0 2px 8px rgba(0, 0, 0, 0.06), 0 16px 48px rgba(0, 0, 0, 0.12)',
+        // 弹层出现时带一点回弹，其余过渡用减速曲线
+        motionEaseOutBack: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        motionEaseOut: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        motionEaseInOut: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       components: {
+        // 按钮一律胶囊形
+        Button: {
+          borderRadius: 999,
+          borderRadiusLG: 999,
+          borderRadiusSM: 999,
+          controlOutlineWidth: 0,
+        },
         // colorInfo 是墨色，信息提示默认会变成深灰底；这里改回浅灰底的安静样式
         Alert: { colorInfo: '#6e6e73', colorInfoBg: '#f5f5f7', colorInfoBorder: '#e8e8ed' },
       },
